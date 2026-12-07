@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireStaff } from '@/lib/supabase/staff';
 import { createServiceClient } from '@/lib/supabase/server';
 import { findClosure } from '@/lib/closures';
 
@@ -6,6 +7,9 @@ export async function POST(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const staff = await requireStaff(['admin', 'office']);
+  if (staff instanceof NextResponse) return staff;
+
   const supabase = createServiceClient();
   const force = req.nextUrl.searchParams.get('force') === '1';
 

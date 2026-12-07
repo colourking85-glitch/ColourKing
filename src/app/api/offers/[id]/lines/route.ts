@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient, createServiceClient } from '@/lib/supabase/server';
+import { requireStaff } from '@/lib/supabase/staff';
+import { createClient } from '@/lib/supabase/server';
 import { getOfferLines } from '@/modules/offers/queries';
 import { OfferLineSchema } from '@/modules/offers/schema';
 
@@ -11,6 +12,9 @@ export async function GET(
   _req: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const staff = await requireStaff(['admin', 'office']);
+  if (staff instanceof NextResponse) return staff;
+
   try {
     const lines = await getOfferLines(params.id);
     return NextResponse.json(lines);
@@ -23,6 +27,9 @@ export async function POST(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const staff = await requireStaff(['admin', 'office']);
+  if (staff instanceof NextResponse) return staff;
+
   try {
     const body = await req.json();
     const parsed = OfferLineSchema.safeParse(body);
@@ -30,9 +37,7 @@ export async function POST(
       return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
     }
 
-    const supabase = createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    const db = user ? supabase : createServiceClient();
+    const db = createClient();
 
     // Check offer is draft
     const { data: offer, error: fetchErr } = await db

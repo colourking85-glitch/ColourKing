@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireStaff } from '@/lib/supabase/staff';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,10 +21,9 @@ type SecretEntry = {
   scope: 'server' | 'public';
 };
 
+// Set / not set only: never return any character of a secret.
 function mask(val: string | undefined): string {
-  if (!val) return '';
-  if (val.length <= 8) return '••••';
-  return val.slice(0, 4) + '••••' + val.slice(-4);
+  return val ? '••••••••' : '';
 }
 
 function entry(key: string, label: string, required: boolean, scope: 'server' | 'public' = 'server'): SecretEntry {
@@ -32,6 +32,9 @@ function entry(key: string, label: string, required: boolean, scope: 'server' | 
 }
 
 export async function GET() {
+  const staff = await requireStaff(['admin']);
+  if (staff instanceof NextResponse) return staff;
+
   const groups: SecretGroup[] = [
     {
       id: 'supabase',
@@ -163,6 +166,9 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const staff = await requireStaff(['admin']);
+  if (staff instanceof NextResponse) return staff;
+
   const { action, service } = await req.json();
 
   if (action === 'test') {

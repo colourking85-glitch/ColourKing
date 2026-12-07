@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireStaff } from '@/lib/supabase/staff';
 import { createClient } from '@/lib/supabase/server';
 
 export async function GET(req: NextRequest) {
+  const staff = await requireStaff();
+  if (staff instanceof NextResponse) return staff;
+
   const supabase = createClient();
   const activeOnly = req.nextUrl.searchParams.get('active') !== 'false';
   const payerType = req.nextUrl.searchParams.get('payer_type');
@@ -20,6 +24,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const staff = await requireStaff(['admin', 'office']);
+  if (staff instanceof NextResponse) return staff;
+
   const supabase = createClient();
   const body = await req.json();
 

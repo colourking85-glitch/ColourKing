@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireStaff } from '@/lib/supabase/staff';
 import { createClient } from '@/lib/supabase/server';
 
 function getAdminClient() {
@@ -22,11 +23,11 @@ async function requireAdmin() {
 
   const { data: staff } = await admin
     .from('staff')
-    .select('role')
+    .select('role, active')
     .eq('id', user.id)
     .single();
 
-  if (!staff || staff.role !== 'admin') {
+  if (!staff || !staff.active || staff.role !== 'admin') {
     return { error: 'Forbidden: admin only', status: 403 } as const;
   }
 
@@ -34,6 +35,9 @@ async function requireAdmin() {
 }
 
 export async function GET() {
+  const staff = await requireStaff();
+  if (staff instanceof NextResponse) return staff;
+
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 

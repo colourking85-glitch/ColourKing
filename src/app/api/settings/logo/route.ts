@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireStaff } from '@/lib/supabase/staff';
 import { admin } from '@/lib/supabase/admin';
 import { invalidateCompanyCache } from '@/lib/company';
 
@@ -15,6 +16,9 @@ async function ensureBucket() {
 }
 
 export async function POST(req: NextRequest) {
+  const staff = await requireStaff(['admin']);
+  if (staff instanceof NextResponse) return staff;
+
   try {
     const formData = await req.formData();
     const file = formData.get('file') as File | null;
@@ -77,6 +81,9 @@ export async function POST(req: NextRequest) {
 }
 
 export async function DELETE() {
+  const staff = await requireStaff(['admin']);
+  if (staff instanceof NextResponse) return staff;
+
   try {
     await ensureBucket();
 

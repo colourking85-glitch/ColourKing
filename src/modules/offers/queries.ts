@@ -1,10 +1,9 @@
-import { createClient, createServiceClient } from '@/lib/supabase/server';
+import { createClient } from '@/lib/supabase/server';
 import type { OfferType, OfferStatus } from '@/types/database';
 
+// Always the signed-in user's client: RLS decides what is visible.
 async function getDb() {
-  const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  return user ? supabase : createServiceClient();
+  return createClient();
 }
 
 const OFFER_SELECT = `

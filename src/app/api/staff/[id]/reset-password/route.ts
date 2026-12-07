@@ -29,11 +29,11 @@ export async function POST(
 
   const { data: caller } = await admin
     .from('staff')
-    .select('role')
+    .select('role, active')
     .eq('id', user.id)
     .single();
 
-  if (!caller || caller.role !== 'admin') {
+  if (!caller || !caller.active || caller.role !== 'admin') {
     return NextResponse.json({ error: 'Forbidden: admin only' }, { status: 403 });
   }
 

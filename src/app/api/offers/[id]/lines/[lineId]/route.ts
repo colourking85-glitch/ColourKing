@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireStaff } from '@/lib/supabase/staff';
 import { updateOfferLine, removeOfferLine } from '@/modules/offers/actions';
 
 export async function PATCH(
   req: NextRequest,
   { params }: { params: { id: string; lineId: string } }
 ) {
+  const staff = await requireStaff(['admin', 'office']);
+  if (staff instanceof NextResponse) return staff;
+
   try {
     const body = await req.json();
     const line = await updateOfferLine(params.lineId, body);
@@ -20,6 +24,9 @@ export async function DELETE(
   _req: NextRequest,
   { params }: { params: { id: string; lineId: string } }
 ) {
+  const staff = await requireStaff(['admin', 'office']);
+  if (staff instanceof NextResponse) return staff;
+
   try {
     await removeOfferLine(params.lineId);
     return NextResponse.json({ ok: true });

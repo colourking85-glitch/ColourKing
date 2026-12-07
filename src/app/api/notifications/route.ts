@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireStaff } from '@/lib/supabase/staff';
 import { createClient } from '@/lib/supabase/server';
 
 export async function GET(req: NextRequest) {
+  const staff = await requireStaff();
+  if (staff instanceof NextResponse) return staff;
+
   const supabase = createClient();
   const url = new URL(req.url);
   const unreadOnly = url.searchParams.get('unread') === 'true';
@@ -66,6 +70,9 @@ function leadSubject(l: { damage_description: string | null; service_types: stri
 }
 
 export async function POST(req: NextRequest) {
+  const staff = await requireStaff();
+  if (staff instanceof NextResponse) return staff;
+
   const supabase = createClient();
   const body = await req.json();
 
@@ -73,7 +80,8 @@ export async function POST(req: NextRequest) {
     type: body.type,
     title: body.title,
     body: body.body ?? null,
-    link: body.link ?? null,
+    // in-app paths only: blocks javascript: and external links
+    link: typeof body.link === 'string' && body.link.startsWith('/') && !body.link.startsWith('//') ? body.link : null,
     ref_type: body.ref_type ?? null,
     ref_id: body.ref_id ?? null,
     staff_id: body.staff_id ?? null,
@@ -94,6 +102,9 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
+  const staff = await requireStaff();
+  if (staff instanceof NextResponse) return staff;
+
   const supabase = createClient();
   const body = await req.json();
 

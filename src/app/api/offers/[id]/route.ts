@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireStaff } from '@/lib/supabase/staff';
 import { getOffer, getOfferChain } from '@/modules/offers/queries';
 import {
   updateOffer,
@@ -13,6 +14,9 @@ export async function GET(
   _req: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const staff = await requireStaff(['admin', 'office']);
+  if (staff instanceof NextResponse) return staff;
+
   try {
     const offer = await getOffer(params.id);
     const chain = await getOfferChain(params.id);
@@ -26,6 +30,9 @@ export async function PATCH(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const staff = await requireStaff(['admin', 'office']);
+  if (staff instanceof NextResponse) return staff;
+
   try {
     const body = await req.json();
 
@@ -66,6 +73,9 @@ export async function DELETE(
   _req: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const staff = await requireStaff(['admin', 'office']);
+  if (staff instanceof NextResponse) return staff;
+
   try {
     await deleteOffer(params.id);
     return NextResponse.json({ ok: true });

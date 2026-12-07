@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireStaff } from '@/lib/supabase/staff';
 import { admin } from '@/lib/supabase/admin';
 
 export async function GET(req: NextRequest) {
+  const staff = await requireStaff(['admin', 'office']);
+  if (staff instanceof NextResponse) return staff;
+
   const search = req.nextUrl.searchParams.get('search') ?? '';
   const status = req.nextUrl.searchParams.get('status') ?? 'all';
 
@@ -32,6 +36,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
+  const staff = await requireStaff(['admin', 'office']);
+  if (staff instanceof NextResponse) return staff;
+
   const { id, published } = await req.json();
   if (!id || typeof published !== 'boolean') {
     return NextResponse.json({ error: 'Invalid body' }, { status: 400 });
