@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireStaff } from '@/lib/supabase/staff';
 import { admin } from '@/lib/supabase/admin';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
+  const staff = await requireStaff();
+  if (staff instanceof NextResponse) return staff;
+
   try {
     const { data } = await admin
       .from('settings')
@@ -18,6 +22,9 @@ export async function GET() {
 }
 
 export async function PUT(req: NextRequest) {
+  const staff = await requireStaff(['admin']);
+  if (staff instanceof NextResponse) return staff;
+
   try {
     const body = await req.json();
 

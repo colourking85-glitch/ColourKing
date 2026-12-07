@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient, createServiceClient } from '@/lib/supabase/server';
+import { requireStaff } from '@/lib/supabase/staff';
+import { createClient } from '@/lib/supabase/server';
 import { getOffers } from '@/modules/offers/queries';
 import { OfferSchema } from '@/modules/offers/schema';
 import type { OfferType, OfferStatus } from '@/types/database';
 
 export async function GET(req: NextRequest) {
+  const staff = await requireStaff(['admin', 'office']);
+  if (staff instanceof NextResponse) return staff;
+
   const sp = req.nextUrl.searchParams;
   try {
     const data = await getOffers({
@@ -20,6 +24,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const staff = await requireStaff(['admin', 'office']);
+  if (staff instanceof NextResponse) return staff;
+
   try {
     const body = await req.json();
     const parsed = OfferSchema.safeParse(body);
@@ -30,8 +37,7 @@ export async function POST(req: NextRequest) {
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();
 
-    // Use authenticated client, or fall back to service client in dev
-    const db = user ? supabase : createServiceClient();
+    const db = supabase;
 
     const clean = Object.fromEntries(
       Object.entries(parsed.data).filter(([, v]) => v != null)

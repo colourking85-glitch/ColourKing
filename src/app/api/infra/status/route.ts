@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { requireStaff } from '@/lib/supabase/staff';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,13 +10,15 @@ type ServiceStatus = {
   details: Record<string, string>;
 };
 
+// Set / not set only: never return any character of a secret.
 function mask(val: string | undefined): string {
-  if (!val) return '';
-  if (val.length <= 8) return '••••';
-  return val.slice(0, 4) + '••••' + val.slice(-4);
+  return val ? '••••••••' : '';
 }
 
 export async function GET() {
+  const staff = await requireStaff(['admin']);
+  if (staff instanceof NextResponse) return staff;
+
   const services: ServiceStatus[] = [];
 
   // Supabase

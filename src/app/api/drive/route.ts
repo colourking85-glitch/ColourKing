@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireStaff } from '@/lib/supabase/staff';
 import {
   listFiles,
   searchFiles,
@@ -13,6 +14,9 @@ import { Readable } from 'stream';
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
+  const staff = await requireStaff(['admin', 'office']);
+  if (staff instanceof NextResponse) return staff;
+
   try {
     const { searchParams } = new URL(req.url);
     const search = searchParams.get('search');
@@ -41,6 +45,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const staff = await requireStaff(['admin', 'office']);
+  if (staff instanceof NextResponse) return staff;
+
   try {
     const contentType = req.headers.get('content-type') || '';
 
@@ -90,6 +97,9 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
+  const staff = await requireStaff(['admin', 'office']);
+  if (staff instanceof NextResponse) return staff;
+
   try {
     const body = await req.json();
 
@@ -110,6 +120,9 @@ export async function PATCH(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
+  const staff = await requireStaff(['admin', 'office']);
+  if (staff instanceof NextResponse) return staff;
+
   try {
     const { searchParams } = new URL(req.url);
     const fileId = searchParams.get('fileId');

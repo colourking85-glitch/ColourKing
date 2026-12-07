@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { requireStaff } from '@/lib/supabase/staff';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,6 +26,9 @@ function getClient() {
 }
 
 export async function GET() {
+  const staff = await requireStaff();
+  if (staff instanceof NextResponse) return staff;
+
   const client = getClient();
   if (!client) {
     // Dev fallback — return defaults
@@ -45,6 +49,9 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
+  const staff = await requireStaff(['admin']);
+  if (staff instanceof NextResponse) return staff;
+
   const body = await request.json();
   const certifications = body.certifications ?? body;
 

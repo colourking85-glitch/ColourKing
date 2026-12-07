@@ -22,11 +22,11 @@ async function requireAdmin() {
 
   const { data: staff } = await admin
     .from('staff')
-    .select('role')
+    .select('role, active')
     .eq('id', user.id)
     .single();
 
-  if (!staff || staff.role !== 'admin') {
+  if (!staff || !staff.active || staff.role !== 'admin') {
     return { error: 'Forbidden: admin only', status: 403 } as const;
   }
 
